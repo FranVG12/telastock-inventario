@@ -1281,15 +1281,19 @@ Esto reemplazará los datos del navegador actual. Exporta un respaldo previo si 
           <button className={view === 'proveedores' ? 'active' : ''} onClick={() => setView('proveedores')}>Proveedores</button>
           <button className={view === 'insumos' ? 'active' : ''} onClick={() => setView('insumos')}>Avíos</button>
           <button className={view === 'compras-avios' ? 'active' : ''} onClick={() => setView('compras-avios')}>Compras avíos</button>
-          <div className="mobile-nav-group design-mobile-nav-group" role="group" aria-label="Diseño de prendas">
-            <button className={view === 'componentes' ? 'active' : ''} onClick={() => setView('componentes')}>Componentes</button>
-            <button className={view === 'modelos' ? 'active' : ''} onClick={() => setView('modelos')}>Patrones</button>
-            <button className={view === 'modelos-producto' ? 'active' : ''} onClick={() => setView('modelos-producto')}>Modelos</button>
-          </div>
           <button className={view === 'recetas' ? 'active' : ''} onClick={() => setView('recetas')}>Recetas</button>
           <button className={view === 'planificacion' ? 'active' : ''} onClick={() => setView('planificacion')}>Planificar</button>
           <button className={view === 'ordenes' ? 'active' : ''} onClick={() => setView('ordenes')}>Órdenes</button>
         </div>
+
+        <nav className="design-workflow-tabs" aria-label="Diseño de prendas">
+          <span className="design-workflow-label">DISEÑO DE PRENDAS</span>
+          <div className="design-workflow-tab-group" role="tablist" aria-label="Componentes, patrones y modelos">
+            <button type="button" role="tab" aria-selected={view === 'componentes'} className={view === 'componentes' ? 'active' : ''} onClick={() => setView('componentes')}>Componentes</button>
+            <button type="button" role="tab" aria-selected={view === 'modelos'} className={view === 'modelos' ? 'active' : ''} onClick={() => setView('modelos')}>Patrones</button>
+            <button type="button" role="tab" aria-selected={view === 'modelos-producto'} className={view === 'modelos-producto' ? 'active' : ''} onClick={() => setView('modelos-producto')}>Modelos</button>
+          </div>
+        </nav>
 
         <div className="content">
           <div className="page-heading">
