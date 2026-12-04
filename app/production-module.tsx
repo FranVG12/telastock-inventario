@@ -240,6 +240,8 @@ export type ConfiguredProductModel = {
   name: string;
   collectionId: string | null;
   baseModelId: string;
+  /** Shared colors can be fixed on the model or deferred to a future cutting lot. */
+  colorAssignmentMode?: 'fijo' | 'por_corte';
   description: string;
   components: ProductComponentSelection[];
   additionalMaterials: MaterialRequirement[];
@@ -858,6 +860,7 @@ export function ProductionModule({
   const [productBaseId, setProductBaseId] = useState('');
   const [productFabricAssignments, setProductFabricAssignments] = useState<Record<string, string>>({});
   const [productColorAssignments, setProductColorAssignments] = useState<Record<string, string>>({});
+  const [productColorAssignmentMode, setProductColorAssignmentMode] = useState<'fijo' | 'por_corte'>('fijo');
   const [productPieceOverrides, setProductPieceOverrides] = useState<Record<string, ProductPieceOverride>>({});
   const [editingProductFabricId, setEditingProductFabricId] = useState('');
   const [editingProductFabricAssignments, setEditingProductFabricAssignments] = useState<Record<string, string>>({});
@@ -1495,6 +1498,7 @@ export function ProductionModule({
     setProductBaseId('');
     setProductFabricAssignments({});
     setProductColorAssignments({});
+    setProductColorAssignmentMode('fijo');
     setProductPieceOverrides({});
     setProductDescription('');
     setProductComponentIds([]);
@@ -1551,6 +1555,7 @@ export function ProductionModule({
     setProductBaseId(product.baseModelId);
     setProductFabricAssignments(fabricAssignments);
     setProductColorAssignments(colorAssignments);
+    setProductColorAssignmentMode(product.colorAssignmentMode === 'por_corte' ? 'por_corte' : 'fijo');
     setProductPieceOverrides(pieceOverrides);
     setProductDescription(product.description ?? '');
     setProductComponentIds(product.components.map((selection) => selection.componentId));
@@ -1672,7 +1677,7 @@ export function ProductionModule({
     }
     const missingSlots = requiredFabricSlots.filter((slot) => !activeTextileIds.has(productFabricAssignments[slot] ?? ''));
     if (missingSlots.length > 0) return tell('Asigna una tela del catálogo a: ' + missingSlots.map(productFabricSlotLabel).join(', ') + '.', 'error');
-    const missingColorSlots = requiredColorSlots.filter((slot) => !activeColorIds.has(productColorAssignments[slot] ?? ''));
+    const missingColorSlots = productColorAssignmentMode === 'fijo' ? requiredColorSlots.filter((slot) => !activeColorIds.has(productColorAssignments[slot] ?? '')) : [];
     if (missingColorSlots.length > 0) return tell('Asigna un color del catálogo a: ' + missingColorSlots.map(productColorSlotLabel).join(', ') + '.', 'error');
 
     const baseWildcardPieces = basePieces.filter((piece) => piece.modelId === selectedBaseModel.id && !piece.archived).filter((piece) =>
@@ -1689,7 +1694,7 @@ export function ProductionModule({
       const needsTextile = (piece.fabricSlot ?? 'principal') === 'cualquiera';
       const needsColor = (piece.colorSlot ?? (piece.colorId ? 'principal' : 'ninguna')) === 'cualquiera';
       if (needsTextile && !activeTextileIds.has(selection.textileId ?? '')) return tell('El molde "' + piece.name + '" necesita una tela concreta porque está definido como Cualquier tela.', 'error');
-      if (needsColor && !activeColorIds.has(selection.colorId ?? '')) return tell('El molde "' + piece.name + '" necesita un color concreto porque está definido como Cualquier color.', 'error');
+      if (needsColor && productColorAssignmentMode === 'fijo' && !activeColorIds.has(selection.colorId ?? '')) return tell('El molde "' + piece.name + '" necesita un color concreto porque está definido como Cualquier color.', 'error');
       basePieceOverrides[piece.id] = {
         ...(basePieceOverrides[piece.id] ?? {}),
         ...(needsTextile ? { textileId: selection.textileId ?? null } : {}),
@@ -1708,7 +1713,7 @@ export function ProductionModule({
         if (!needsTextile && !needsColor) continue;
         const selection = productPieceOverrides[component.id + ':' + piece.id] ?? { textileId: null, colorId: null };
         if (needsTextile && !activeTextileIds.has(selection.textileId ?? '')) return tell(component.name + ' · ' + piece.name + ': selecciona la tela concreta para esta pieza comodín.', 'error');
-        if (needsColor && !activeColorIds.has(selection.colorId ?? '')) return tell(component.name + ' · ' + piece.name + ': selecciona el color concreto para esta pieza comodín.', 'error');
+        if (needsColor && productColorAssignmentMode === 'fijo' && !activeColorIds.has(selection.colorId ?? '')) return tell(component.name + ' · ' + piece.name + ': selecciona el color concreto para esta pieza comodín.', 'error');
       }
     }
 
@@ -1783,6 +1788,7 @@ export function ProductionModule({
       name: productName.trim(),
       collectionId: selectedCollection.id,
       baseModelId: productBaseId,
+      colorAssignmentMode: productColorAssignmentMode,
       description: productDescription.trim(),
       components: componentSelections,
       additionalMaterials: editingProduct?.additionalMaterials ?? [],
@@ -1797,10 +1803,10 @@ export function ProductionModule({
       return { id: previous?.id ?? id(), productModelId: row.id, fabricSlot, textileId: productFabricAssignments[fabricSlot], createdAt: previous?.createdAt ?? timestamp, updatedAt: timestamp };
     });
     const preservedUnusedFabricRows = previousFabricRows.filter((assignment) => !requiredFabricSlots.includes(assignment.fabricSlot));
-    const colorRows: ProductColorAssignment[] = requiredColorSlots.map((colorSlot) => {
+    const colorRows: ProductColorAssignment[] = productColorAssignmentMode === 'fijo' ? requiredColorSlots.map((colorSlot) => {
       const previous = previousColorRows.find((assignment) => assignment.colorSlot === colorSlot);
       return { id: previous?.id ?? id(), productModelId: row.id, colorSlot, colorId: productColorAssignments[colorSlot], createdAt: previous?.createdAt ?? timestamp, updatedAt: timestamp };
-    });
+    }) : [];
     const preservedUnusedColorRows = previousColorRows.filter((assignment) => !requiredColorSlots.includes(assignment.colorSlot));
     setData((current) => ({
       ...current,
@@ -4045,7 +4051,18 @@ export function ProductionModule({
             <button type="button" className="text-action" onClick={() => openQuickTextile({ kind: 'product', slot })}>＋ Crear tela y asignarla aquí</button>
           </label>)}</div>
         </section>}
-        {selectedProductBasePattern && selectedProductColorSlots.length > 0 && <section className="product-fabric-assignment-section">
+        {selectedProductBasePattern && <section className="product-fabric-assignment-section">
+          <div className="production-subheading"><strong>Asignación de colores</strong><span className="production-muted">Elige cómo se definirá el color de esta prenda</span></div>
+          <div className="production-check-list">
+            <label className={'production-component-option-card' + (productColorAssignmentMode === 'fijo' ? ' selected' : '')}>
+              <span><input type="radio" name="product-color-assignment-mode" checked={productColorAssignmentMode === 'fijo'} onChange={() => setProductColorAssignmentMode('fijo')} /> <strong>Color definido en el modelo</strong><small>Conserva la asignación actual. Ideal para prendas que siempre tienen los mismos colores.</small></span>
+            </label>
+            <label className={'production-component-option-card' + (productColorAssignmentMode === 'por_corte' ? ' selected' : '')}>
+              <span><input type="radio" name="product-color-assignment-mode" checked={productColorAssignmentMode === 'por_corte'} onChange={() => setProductColorAssignmentMode('por_corte')} /> <strong>Color variable (se definirá en corte)</strong><small>Permite usar el mismo modelo con distintos colores. La etapa de corte se implementará después.</small></span>
+            </label>
+          </div>
+        </section>}
+        {selectedProductBasePattern && selectedProductColorSlots.length > 0 && productColorAssignmentMode === 'fijo' && <section className="product-fabric-assignment-section">
           <div className="production-subheading"><strong>Colores del modelo</strong><span className="production-muted">Solo las posiciones que necesitan los moldes y componentes elegidos</span></div>
           <p className="production-muted">Asigna aquí cada color compartido una sola vez. Las piezas «Cualquier color» se configuran individualmente más abajo.</p>
           {textileContext.colores.length === 0 && <div className="notice info">No hay colores en el catálogo global. Crea el primero desde cualquiera de las posiciones.</div>}
@@ -4058,7 +4075,8 @@ export function ProductionModule({
             <button type="button" className="text-action" onClick={() => openQuickProductColor(slot)}>＋ Crear color y asignarlo aquí</button>
           </label>)}</div>
         </section>}
-        {selectedProductBasePattern && selectedProductColorSlots.length === 0 && <div className="notice info">Los moldes y componentes seleccionados no requieren colores compartidos. Las piezas configuradas como «Cualquier color» se asignan individualmente.</div>}
+        {selectedProductBasePattern && productColorAssignmentMode === 'por_corte' && <div className="notice info">Los colores de las posiciones principales y secundarias quedarán pendientes. Se asignarán cuando implementemos la etapa de corte; no se modifica el patrón ni se crean modelos duplicados.</div>}
+        {selectedProductBasePattern && selectedProductColorSlots.length === 0 && productColorAssignmentMode === 'fijo' && <div className="notice info">Los moldes y componentes seleccionados no requieren colores compartidos. Las piezas configuradas como «Cualquier color» se asignan individualmente.</div>}
         {selectedProductBaseWildcardPieces.length > 0 && <section className="product-fabric-assignment-section">
           <div className="production-subheading"><strong>Asignaciones de moldes comodín</strong><span className="production-muted">Solo para este modelo comercial</span></div>
           <p className="production-muted">Estos moldes del patrón se definieron como «Cualquier tela» o «Cualquier color». Selecciona aquí sus valores concretos sin modificar el patrón reutilizable.</p>
@@ -4073,7 +4091,7 @@ export function ProductionModule({
                   <option value="">Seleccionar tela</option>{activeTextiles.map((textile) => <option key={textile.id} value={textile.id}>{textile.nombreTela}</option>)}
                 </select>
               </label>}
-              {colorSlot === 'cualquiera' && <label className="field-label">Color concreto
+              {colorSlot === 'cualquiera' && productColorAssignmentMode === 'fijo' && <label className="field-label">Color concreto
                 <select className="large-input" value={current.colorId ?? ''} onChange={(event) => setProductPieceOverrides((state) => ({ ...state, [key]: { ...current, colorId: event.target.value || null } }))} required>
                   <option value="">Seleccionar color</option>{textileContext.colores.map((color) => <option key={color.id} value={color.id}>{color.nombre}</option>)}
                 </select>
@@ -4129,7 +4147,7 @@ export function ProductionModule({
                   <option value="">Seleccionar tela</option>{activeTextiles.map((textile) => <option key={textile.id} value={textile.id}>{textile.nombreTela}</option>)}
                 </select>
               </label>}
-              {colorSlot === 'cualquiera' && <label className="field-label">Color concreto
+              {colorSlot === 'cualquiera' && productColorAssignmentMode === 'fijo' && <label className="field-label">Color concreto
                 <select className="large-input" value={current.colorId ?? ''} onChange={(event) => setProductPieceOverrides((state) => ({ ...state, [key]: { ...current, colorId: event.target.value || null } }))} required>
                   <option value="">Seleccionar color</option>{textileContext.colores.map((color) => <option key={color.id} value={color.id}>{color.nombre}</option>)}
                 </select>
