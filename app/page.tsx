@@ -1245,7 +1245,6 @@ Esto reemplazará los datos del navegador actual. Exporta un respaldo previo si 
         <div className="side-label">FABRICACIÓN</div>
         <button className={`nav-item ${view === 'inventario' ? 'active' : ''}`} onClick={() => setView('inventario')}><span aria-hidden="true">▦</span> Inventario de piezas</button>
         <button className={`nav-item ${view === 'inventario-prendas' ? 'active' : ''}`} onClick={() => setView('inventario-prendas')}><span aria-hidden="true">✓</span> Prendas terminadas</button>
-        <button className={`nav-item ${view === 'modelos' ? 'active' : ''}`} onClick={() => setView('modelos')}><span aria-hidden="true">◇</span> Patrones</button>
         <button className={`nav-item ${view === 'historial' ? 'active' : ''}`} onClick={() => setView('historial')}><span aria-hidden="true">↔</span> Historial</button>
         <div className="side-label fabric-nav-label">INSUMOS</div>
         <button className={`nav-item ${view === 'telas' ? 'active' : ''}`} onClick={() => setView('telas')}><span aria-hidden="true">▤</span> Catálogo de telas</button>
@@ -1255,8 +1254,11 @@ Esto reemplazará los datos del navegador actual. Exporta un respaldo previo si 
         <div className="side-label fabric-nav-label">CONFECCIÓN</div>
         <button className={`nav-item ${view === 'insumos' ? 'active' : ''}`} onClick={() => setView('insumos')}>▧ Insumos y avíos</button>
         <button className={`nav-item ${view === 'compras-avios' ? 'active' : ''}`} onClick={() => setView('compras-avios')}>＋ Compras de avíos</button>
-        <button className={`nav-item ${view === 'componentes' ? 'active' : ''}`} onClick={() => setView('componentes')}>◇ Componentes</button>
-        <button className={`nav-item ${view === 'modelos-producto' ? 'active' : ''}`} onClick={() => setView('modelos-producto')}>▤ Modelos configurados</button>
+        <div className="side-label fabric-nav-label design-nav-label">DISEÑO DE PRENDAS</div>
+        <button className={`nav-item design-nav-item ${view === 'componentes' ? 'active' : ''}`} onClick={() => setView('componentes')}>◇ Componentes</button>
+        <button className={`nav-item design-nav-item ${view === 'modelos' ? 'active' : ''}`} onClick={() => setView('modelos')}>◇ Patrones</button>
+        <button className={`nav-item design-nav-item ${view === 'modelos-producto' ? 'active' : ''}`} onClick={() => setView('modelos-producto')}>▤ Modelos configurados</button>
+        <div className="side-label fabric-nav-label">PRODUCCIÓN</div>
         <button className={`nav-item ${view === 'recetas' ? 'active' : ''}`} onClick={() => setView('recetas')}>≋ Recetas</button>
         <button className={`nav-item ${view === 'planificacion' ? 'active' : ''}`} onClick={() => setView('planificacion')}>✓ Planificar</button>
         <button className={`nav-item ${view === 'ordenes' ? 'active' : ''}`} onClick={() => setView('ordenes')}>▣ Órdenes de producción</button>
@@ -1272,7 +1274,6 @@ Esto reemplazará los datos del navegador actual. Exporta un respaldo previo si 
         <div className="mobile-nav fabric-mobile-nav" role="navigation" aria-label="Módulos">
           <button className={view === 'inventario' ? 'active' : ''} onClick={() => setView('inventario')}>Piezas</button>
           <button className={view === 'inventario-prendas' ? 'active' : ''} onClick={() => setView('inventario-prendas')}>Prendas</button>
-          <button className={view === 'modelos' ? 'active' : ''} onClick={() => setView('modelos')}>Patrones</button>
           <button className={view === 'historial' ? 'active' : ''} onClick={() => setView('historial')}>Historial</button>
           <button className={view === 'telas' ? 'active' : ''} onClick={() => setView('telas')}>Telas</button>
           <button className={view === 'rollos' ? 'active' : ''} onClick={() => setView('rollos')}>Rollos</button>
@@ -1280,8 +1281,11 @@ Esto reemplazará los datos del navegador actual. Exporta un respaldo previo si 
           <button className={view === 'proveedores' ? 'active' : ''} onClick={() => setView('proveedores')}>Proveedores</button>
           <button className={view === 'insumos' ? 'active' : ''} onClick={() => setView('insumos')}>Avíos</button>
           <button className={view === 'compras-avios' ? 'active' : ''} onClick={() => setView('compras-avios')}>Compras avíos</button>
-          <button className={view === 'componentes' ? 'active' : ''} onClick={() => setView('componentes')}>Componentes</button>
-          <button className={view === 'modelos-producto' ? 'active' : ''} onClick={() => setView('modelos-producto')}>Modelos</button>
+          <div className="mobile-nav-group design-mobile-nav-group" role="group" aria-label="Diseño de prendas">
+            <button className={view === 'componentes' ? 'active' : ''} onClick={() => setView('componentes')}>Componentes</button>
+            <button className={view === 'modelos' ? 'active' : ''} onClick={() => setView('modelos')}>Patrones</button>
+            <button className={view === 'modelos-producto' ? 'active' : ''} onClick={() => setView('modelos-producto')}>Modelos</button>
+          </div>
           <button className={view === 'recetas' ? 'active' : ''} onClick={() => setView('recetas')}>Recetas</button>
           <button className={view === 'planificacion' ? 'active' : ''} onClick={() => setView('planificacion')}>Planificar</button>
           <button className={view === 'ordenes' ? 'active' : ''} onClick={() => setView('ordenes')}>Órdenes</button>
