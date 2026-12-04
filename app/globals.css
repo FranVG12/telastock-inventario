@@ -2829,3 +2829,41 @@
   .inventory-piece-extra > span { padding: 6px; }
   .inventory-piece-extra strong { font-size: 9px; }
 }
+
+/* Agrupación de navegación para el flujo de diseño de prendas. */
+.sidebar {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+}
+.design-nav-label {
+  color: #6d65c4;
+  margin-top: 8px;
+}
+.design-nav-item {
+  margin-left: 4px;
+  margin-right: 4px;
+}
+.design-mobile-nav-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #ebe9ff;
+  border-radius: 15px;
+  background: #f7f6ff;
+}
+.design-mobile-nav-group button {
+  flex: 0 0 auto;
+}
+@media (max-width: 720px) {
+  .design-mobile-nav-group {
+    gap: 2px;
+    padding: 2px;
+    border-radius: 13px;
+  }
+  .design-mobile-nav-group button {
+    padding-inline: 10px;
+  }
+}
