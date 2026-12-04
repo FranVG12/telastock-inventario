@@ -4219,7 +4219,7 @@ export function ProductionModule({
           const component = data.components.find((item) => item.id === selection.componentId && item.active);
           return component ? [component] : [];
         });
-        const productColorSummary = base ? productColorSlotsForConfiguredModel(base.id, basePieces, productComponentsForColors).map((slot) => {
+        const productColorSummary = product.colorAssignmentMode === 'por_corte' ? 'Colores: pendientes de asignación en corte' : base ? productColorSlotsForConfiguredModel(base.id, basePieces, productComponentsForColors).map((slot) => {
           const assignment = productColorRows.find((item) => item.colorSlot === slot);
           const color = assignment ? textileContext.colores.find((item) => item.id === assignment.colorId) : undefined;
           return productColorSlotLabel(slot) + ': ' + (color?.nombre ?? 'Sin asignar');
