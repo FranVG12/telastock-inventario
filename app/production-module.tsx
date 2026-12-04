@@ -4352,11 +4352,9 @@ export function ProductionModule({
   })();
 
   return <div className="production-module">
-    <div className="production-tabs" role="tablist" aria-label="Gestión de producción">
+    <div className="production-tabs" role="tablist" aria-label="Producción">
       <button className={view === 'insumos' ? 'active' : ''} onClick={() => onNavigate('insumos')} role="tab" aria-selected={view === 'insumos'}>Insumos</button>
       <button className={view === 'compras-avios' ? 'active' : ''} onClick={() => onNavigate('compras-avios')} role="tab" aria-selected={view === 'compras-avios'}>Compras</button>
-      <button className={view === 'componentes' ? 'active' : ''} onClick={() => onNavigate('componentes')} role="tab" aria-selected={view === 'componentes'}>Componentes</button>
-      <button className={view === 'modelos-producto' ? 'active' : ''} onClick={() => onNavigate('modelos-producto')} role="tab" aria-selected={view === 'modelos-producto'}>Modelos</button>
       <button className={view === 'recetas' ? 'active' : ''} onClick={() => onNavigate('recetas')} role="tab" aria-selected={view === 'recetas'}>Recetas</button>
       <button className={view === 'planificacion' ? 'active' : ''} onClick={() => onNavigate('planificacion')} role="tab" aria-selected={view === 'planificacion'}>Planificar</button>
       <button className={view === 'ordenes' ? 'active' : ''} onClick={() => onNavigate('ordenes')} role="tab" aria-selected={view === 'ordenes'}>Órdenes</button>
