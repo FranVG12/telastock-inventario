@@ -2867,3 +2867,79 @@
     padding-inline: 10px;
   }
 }
+
+/* Una sola barra para el flujo relacionado: componentes → patrones → modelos. */
+.design-workflow-tabs {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 54px;
+  padding: 8px 34px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.design-workflow-label {
+  flex: 0 0 auto;
+  color: #858ba0;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+.design-workflow-tab-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #e7e6f7;
+  border-radius: 11px;
+  background: #f6f5fc;
+}
+.design-workflow-tab-group button {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #697388;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.design-workflow-tab-group button.active {
+  background: #fff;
+  color: #554bc6;
+  box-shadow: 0 1px 4px #25204a12;
+}
+.design-workflow-tab-group button:focus-visible {
+  outline: 2px solid #8d85ff;
+  outline-offset: 1px;
+}
+@media (max-width: 720px) {
+  .design-workflow-tabs {
+    min-height: 49px;
+    justify-content: center;
+    padding: 6px 8px;
+    gap: 0;
+  }
+  .design-workflow-label {
+    display: none;
+  }
+  .design-workflow-tab-group {
+    width: min(100%, 430px);
+    justify-content: stretch;
+    gap: 2px;
+  }
+  .design-workflow-tab-group button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 35px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 360px) {
+  .design-workflow-tab-group button {
+    padding-inline: 5px;
+    font-size: 10px;
+  }
+}
